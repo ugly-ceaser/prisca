@@ -101,8 +101,8 @@ npm run build
 
 ## Deploy it
 
-Prisca is set up for Amplify Gen 3 but **hasn't been deployed yet**, so these steps are untested for this app. You need an AWS
-account.
+Prisca has only run on Amplify as a test preview, first deployed on 15 December 2026. There's no public version yet.
+You need an AWS account.
 
 ```bash
 aws login
@@ -116,7 +116,7 @@ on Google sign-in.
 
 ## What it costs
 
-**Nothing has been measured yet**, because the app isn't deployed. It's designed for Amplify's free Basic plan:
+**Not measured yet**, because there's no public version. It's designed for Amplify's free Basic plan:
 
 | | Basic plan, checked 21 December 2026 |
 |---|---|
