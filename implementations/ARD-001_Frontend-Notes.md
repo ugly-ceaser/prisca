@@ -22,7 +22,8 @@ All three are built into the pages, so a new value needs a new build. Never add 
 
 ## Good to know
 
-- `PREVIEW_PASSWORD` puts a deployment behind a password (`src/proxy.ts`). Leave it unset for the public site.
+- `PREVIEW_PASSWORD` puts a deployment behind a password (`src/proxy.ts`), remembered per browser for
+  30 days. A new password cancels every remembered browser. Leave it unset for the public site.
 - Account pages are drawn on request, because Amplify's Next.js adapter (1.1.0) answers in-app navigation to prebuilt
   pages with a full page load.
 - The Google button appears by itself once the backend offers Google. Nothing in the frontend needs changing.
