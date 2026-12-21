@@ -30,6 +30,10 @@ Thumbs.db
 # planning documents stay private; only the brand image is public
 actifacts/*
 !actifacts/prisca.png
+/SPRINT_PLAN.md
+/architecture docs/
+/implementation/
+/implementations/*_Implementation-Plan.md
 
 # Python
 __pycache__/
