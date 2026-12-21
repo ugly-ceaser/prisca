@@ -1,0 +1,18 @@
+.page { min-height: 100svh; display: grid; place-items: center; padding: clamp(1rem, 5vw, 4rem); color: #1d1a3d; background: radial-gradient(ellipse at 80% 0%, #ffe0b5 0, transparent 38rem), linear-gradient(145deg, #f4ad87, #d99aa0 48%, #aaa0cb); }
+.panel { width: min(100%, 38rem); padding: clamp(1.5rem, 6vw, 3.5rem); border: 1px solid rgb(255 255 255 / 60%); border-radius: 1.5rem; background: rgb(255 250 242 / 94%); box-shadow: 0 1.5rem 5rem rgb(38 35 74 / 17%); }
+.brand { display: inline-block; color: #39437f; font-size: 1.25rem; font-weight: 900; letter-spacing: -.04em; text-decoration: none; }
+.eyebrow { margin-top: 3rem; color: #62588a; font-size: .78rem; font-weight: 900; letter-spacing: .11em; text-transform: uppercase; }
+.panel h1 { margin-top: .65rem; max-width: 17ch; color: #26336b; font-size: clamp(2rem, 8vw, 3.5rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.06; text-wrap: balance; }
+.intro { margin-top: 1rem; max-width: 47ch; color: #514d68; font-size: 1.05rem; }
+.form { display: grid; gap: .65rem; margin-top: 2rem; }
+.form label { font-weight: 800; }
+.form input { width: 100%; min-height: 3.25rem; padding: .8rem 1rem; border: 1px solid #aaa4bf; border-radius: .7rem; background: white; color: #1d1a3d; font: inherit; }
+.form button, .invite button, .actionLink { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; width: fit-content; min-height: 3.1rem; margin-top: .5rem; padding: .75rem 1.2rem; border: 0; border-radius: 999px; background: #39437f; color: white; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+.notice { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #ded9e7; color: #625e73; font-size: .88rem; }
+.invite { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.75rem; padding: .7rem; border: 1px solid #d8d1e0; border-radius: .9rem; background: white; }
+.invite code { flex: 1 1 12rem; overflow-wrap: anywhere; color: #494366; font-size: .85rem; }
+.invite button { flex-shrink: 0; margin: 0; }
+.participant { display: flex; align-items: center; gap: .75rem; min-height: 3.5rem; margin-top: 1rem; padding: .65rem .9rem; border: 1px solid #e1dce8; border-radius: .75rem; color: #302c4c; font-weight: 800; }
+.participant > span:last-child { margin-left: auto; color: #6f6984; font-size: .8rem; font-weight: 700; }
+.dot { width: .65rem; height: .65rem; border-radius: 50%; background: #668269; box-shadow: 0 0 0 3px #e4ecdf; }
+@media (max-width: 30rem) { .page { padding: .75rem; } .panel { border-radius: 1rem; } .invite { align-items: stretch; } .invite button { width: 100%; } }
