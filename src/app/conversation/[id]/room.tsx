@@ -1,24 +1,40 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import styles from "../conversation.module.css";
 
 type Conversation = { host: string; createdAt: number };
+
+/** This tab's copy never changes while the page is open, so there is nothing to listen for. */
+const subscribe = () => () => {};
+
+function stored(id: string): string | null {
+  try {
+    return sessionStorage.getItem(`prisca:conversation:${id}`);
+  } catch {
+    return null; // The browser blocks storage.
+  }
+}
+
+/** Invalid local state is handled as an unavailable invitation. */
+function parse(raw: string | null): Conversation | null {
+  try {
+    return raw ? (JSON.parse(raw) as Conversation) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function ConversationRoom({ id }: { id: string }) {
   const params = useSearchParams();
   const isHost = params.get("host") === "1";
-  const [conversation, setConversation] = useState<Conversation | null>(null);
+  const raw = useSyncExternalStore(subscribe, () => stored(id), () => null);
+  const conversation = useMemo(() => parse(raw), [raw]);
   const [name, setName] = useState("");
   const [joined, setJoined] = useState(false);
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem(`prisca:conversation:${id}`);
-      if (raw) setConversation(JSON.parse(raw) as Conversation);
-    } catch { /* Invalid local state is handled as an unavailable invitation. */ }
-  }, [id]);
 
   async function copyLink() {
     await navigator.clipboard.writeText(`${location.origin}/conversation/${id}`);
@@ -26,15 +42,15 @@ export function ConversationRoom({ id }: { id: string }) {
   }
 
   if (!conversation) return <section className={styles.panel}>
-    <a className={styles.brand} href="/">Prisca</a>
+    <Link className={styles.brand} href="/">Prisca</Link>
     <p className={styles.eyebrow}>Invitation unavailable</p>
     <h1>This conversation link can’t be opened here.</h1>
     <p className={styles.intro}>This Sprint 1 preview keeps invitations in the host’s browser, so the link only works in that same browser until shared session storage is connected.</p>
-    <a className={styles.actionLink} href="/conversation/new">Start a conversation</a>
+    <Link className={styles.actionLink} href="/conversation/new">Start a conversation</Link>
   </section>;
 
   if (isHost) return <section className={styles.panel}>
-    <a className={styles.brand} href="/">Prisca</a>
+    <Link className={styles.brand} href="/">Prisca</Link>
     <p className={styles.eyebrow}>Conversation created</p>
     <h1>You’re ready to invite someone{conversation.host ? `, ${conversation.host}` : ""}.</h1>
     <p className={styles.intro}>Send this private invitation to the person you want to talk with. They can join as a guest.</p>
@@ -44,7 +60,7 @@ export function ConversationRoom({ id }: { id: string }) {
   </section>;
 
   if (!joined) return <section className={styles.panel}>
-    <a className={styles.brand} href="/">Prisca</a>
+    <Link className={styles.brand} href="/">Prisca</Link>
     <p className={styles.eyebrow}>You’ve been invited</p>
     <h1>Join {conversation.host || "your conversation partner"}.</h1>
     <p className={styles.intro}>No account is needed. Choose the name you’d like your conversation partner to see.</p>
@@ -57,7 +73,7 @@ export function ConversationRoom({ id }: { id: string }) {
   </section>;
 
   return <section className={styles.panel}>
-    <a className={styles.brand} href="/">Prisca</a>
+    <Link className={styles.brand} href="/">Prisca</Link>
     <p className={styles.eyebrow}>You’re in</p>
     <h1>Welcome, {name}.</h1>
     <p className={styles.intro}>You’ve joined {conversation.host || "your conversation partner"}’s invitation.</p>

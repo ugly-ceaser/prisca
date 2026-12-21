@@ -77,7 +77,7 @@ export default function Home() {
 
         <section className={styles.closing}>
           <p>Built for everyone who deserves to be heard, understood and free to communicate without barriers.</p>
-          <a className={styles.startConversation} href="/conversation/new">Start a conversation</a>
+          <Link className={styles.startConversation} href="/conversation/new">Start a conversation</Link>
         </section>
       </main>
 

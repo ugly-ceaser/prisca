@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import styles from "../conversation.module.css";
@@ -15,7 +16,7 @@ export function ConversationStart() {
     router.push(`/conversation/${id}?host=1`);
   }
   return <section className={styles.panel}>
-    <a className={styles.brand} href="/">Prisca</a>
+    <Link className={styles.brand} href="/">Prisca</Link>
     <p className={styles.eyebrow}>A conversation starts with two people</p>
     <h1>Make space to understand each other.</h1>
     <p className={styles.intro}>Create a private invitation to share with one other person. They can join without making an account.</p>
