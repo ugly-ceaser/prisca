@@ -1,0 +1,202 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Prisca identity - private photo bucket, hourly account purge and alarms. One stack per environment.
+
+Parameters:
+  AppUrl:
+    Type: String
+    Description: The environment's URL from the CLI output, with no trailing slash.
+    AllowedPattern: ^https://[^/]+$
+  PurgeSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    Description: The same value as the app's PURGE_SECRET.
+  AlertEmail:
+    Type: String
+    Description: Receives the alarms, after confirming the subscription email.
+  AppName:
+    Type: String
+    Default: prisca
+  EnvironmentName:
+    Type: String
+    AllowedValues: [preview, production]
+  BackendBranch:
+    Type: String
+    Description: The environment's backend branch, as listed by "aws cloudwatch list-metrics".
+
+Resources:
+  # Versioning stays off on purpose: a deleted photo must really be gone.
+  PhotoBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+
+  PhotoBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref PhotoBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: HttpsOnly
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource: [!GetAtt PhotoBucket.Arn, !Sub "${PhotoBucket.Arn}/*"]
+            Condition: { Bool: { aws:SecureTransport: "false" } }
+
+  PurgeConnection:
+    Type: AWS::Events::Connection
+    Properties:
+      AuthorizationType: API_KEY
+      AuthParameters:
+        ApiKeyAuthParameters:
+          ApiKeyName: x-purge-secret
+          ApiKeyValue: !Ref PurgeSecret
+
+  PurgeDestination:
+    Type: AWS::Events::ApiDestination
+    Properties:
+      ConnectionArn: !GetAtt PurgeConnection.Arn
+      HttpMethod: POST
+      InvocationEndpoint: !Sub "${AppUrl}/api/internal/purge"
+      InvocationRateLimitPerSecond: 1
+
+  PurgeDeadLetters:
+    Type: AWS::SQS::Queue
+    Properties:
+      MessageRetentionPeriod: 1209600
+      SqsManagedSseEnabled: true
+
+  PurgeDeadLettersPolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues: [!Ref PurgeDeadLetters]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: events.amazonaws.com }
+            Action: sqs:SendMessage
+            Resource: !GetAtt PurgeDeadLetters.Arn
+            Condition: { ArnEquals: { aws:SourceArn: !GetAtt PurgeSchedule.Arn } }
+
+  PurgeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: events.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: call-purge
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: events:InvokeApiDestination
+                Resource: !GetAtt PurgeDestination.Arn
+
+  # Retries for up to an hour. A failed account becomes claimable again after 15
+  # minutes, so a short outage clears by itself and a lasting one raises the alarm.
+  PurgeSchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: rate(1 hour)
+      State: ENABLED
+      Targets:
+        - Id: purge
+          Arn: !GetAtt PurgeDestination.Arn
+          RoleArn: !GetAtt PurgeRole.Arn
+          Input: "{}"
+          RetryPolicy: { MaximumRetryAttempts: 20, MaximumEventAgeInSeconds: 3600 }
+          DeadLetterConfig: { Arn: !GetAtt PurgeDeadLetters.Arn }
+
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription: [{ Protocol: email, Endpoint: !Ref AlertEmail }]
+
+  PurgeFailedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: An account purge kept failing for an hour. Look for purge_failed in the runtime log.
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions: [{ Name: QueueName, Value: !GetAtt PurgeDeadLetters.QueueName }]
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+
+  PurgeNotRunningAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The hourly account purge has not run for three hours.
+      Namespace: AWS/Events
+      MetricName: Invocations
+      Dimensions: [{ Name: RuleName, Value: !Ref PurgeSchedule }]
+      Statistic: Sum
+      Period: 3600
+      EvaluationPeriods: 3
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref Alerts]
+
+  BackendErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: The backend is answering with server errors.
+      Namespace: AWS/AmplifyGen3
+      MetricName: Backend5xxErrors
+      Dimensions:
+        - { Name: AppName, Value: !Ref AppName }
+        - { Name: EnvironmentName, Value: !Ref EnvironmentName }
+        - { Name: Branch, Value: !Ref BackendBranch }
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 10
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+
+  # Starting point only: set it from real traffic after launch.
+  AuthFailuresAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Far more refused credentials than usual.
+      Namespace: AWS/AmplifyGen3
+      MetricName: AuthFailureCount
+      Dimensions:
+        - { Name: AppName, Value: !Ref AppName }
+        - { Name: EnvironmentName, Value: !Ref EnvironmentName }
+        - { Name: Branch, Value: !Ref BackendBranch }
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 200
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref Alerts]
+
+Outputs:
+  PhotoBucketName:
+    Value: !Ref PhotoBucket

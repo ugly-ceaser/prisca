@@ -1,0 +1,26 @@
+{
+  "name": "prisca",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    "auth": {
+      "appName": "prisca",
+      "emailAndPassword": {
+        "enabled": true,
+        "minPasswordLength": 10,
+        // Product decision (ARD-001 section 18): verification is not an MVP gate.
+        "requireEmailVerification": false,
+        "resetPasswordTokenExpiresIn": 3600
+      },
+      // Never merge a Google and a password account because their emails match.
+      "account": { "accountLinking": { "enabled": false } }
+    }
+  }
+}

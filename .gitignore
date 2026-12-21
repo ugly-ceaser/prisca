@@ -1,0 +1,44 @@
+# dependencies and builds
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Amplify: build output, local secrets and state
+.amplify/
+.secrets/
+amplify.local.json
+
+# environment files and keys
+.env
+.env.*
+!.env.example
+*.pem
+
+# raw downloads and recordings (keep people's data out of the public repo)
+data/raw/
+data/recordings/
+
+# system and logs
+.DS_Store
+Thumbs.db
+~$*
+*.log
+
+# planning documents stay private; only the brand image is public
+actifacts/*
+!actifacts/prisca.png
+
+# Python
+__pycache__/
+.venv/
+
+/amplify.local.json
+
+# copied from node_modules by postinstall
+/public/mediapipe/
+
+# profile photos in local development
+/.local-photos/
