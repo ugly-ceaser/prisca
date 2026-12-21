@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Logo } from "@/components/Logo";
 import { SignPlayer } from "@/components/SignPlayer";
 import { framingHint, HAND_BONES, recordingProblem, type Frame } from "@/lib/landmarks";
 import { compactFrames, CONSENT_VERSION, isContributorId, RECORD_MS, type Recording } from "@/lib/recording";
@@ -245,7 +246,7 @@ export function Recorder() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <strong>Prisca</strong>
+        <Logo />
         {showCamera && stage.kind !== "loading" && (
           <>
             <progress value={total} max={TOTAL} aria-label="Recordings saved" />

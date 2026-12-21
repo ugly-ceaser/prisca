@@ -8,7 +8,7 @@ starting with 30 signs such as *help*, *medicine*, *headache* and *yesterday*.
 > **Early prototype.** Prisca doesn't translate yet, and fluent NSL signers haven't checked its signs. Please don't learn
 > NSL from it or rely on it for medical care.
 
-![The Prisca home page: a woman signs at sunset under the words "Everyone deserves to be understood."](docs/home.webp)
+![The Prisca home page: a large 3D signer in a pale studio, signing beside the words "Everyone deserves to be understood."](docs/home.webp)
 
 ## What works today
 
@@ -17,11 +17,11 @@ starting with 30 signs such as *help*, *medicine*, *headache* and *yesterday*.
 | **See a word signed** | Works. Pick one of six words and one of four 3D signers on the home page. The movements come from a public NSL dataset. |
 | **Accounts** | Works locally: register, sign in, reset a password, edit a private profile and photo, delete an account with 30 days to change your mind. |
 | **Recording signs** | Works locally, for volunteers with a private link. It saves movement points to train sign recognition, never video or sound. |
-| **Starting a conversation** | Preview only. An invitation opens only in the browser that made it. |
+| **Starting a conversation** | Preview only. An invitation opens only in the browser tab that made it. |
 | **Google sign-in** | Built, but not switched on or tested with Google. |
 | **Reading signs from the camera, speech, live calls, translation** | Not built yet. |
 
-![The register page: a falcon flies from a night sky towards the dawn, where the form is](docs/register.webp)
+![The register page: a falcon flies along a pale studio wall, beside the form](docs/register.webp)
 
 ## How it works
 

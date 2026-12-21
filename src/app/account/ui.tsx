@@ -38,8 +38,7 @@ export function Screen({ title, intro, announce, children }: ScreenProps) {
           alt=""
           width={960}
           height={823}
-          sizes="(max-width: 60rem) 8rem, 27vw"
-          priority
+          sizes="(max-width: 60rem) 1px, 28vw"
         />
       </div>
       <div className={styles.ground}>{children}</div>

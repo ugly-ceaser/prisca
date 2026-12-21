@@ -27,6 +27,10 @@ const UNIT = 30; // centimetres per shoulder width in the recordings, for her si
 const DATA_UPPER_ARM = 0.88;
 const DATA_FOREARM = 0.86;
 const SIDES: Side[] = ["L", "R"];
+// A warmer smile for close-ups: mouth corners out and up, then cheeks and lower lids up, in centimetres.
+const WARM_SMILE = [0.5, 0.75, 0.5, 0.12];
+const SOFT_SMILE = [0.3, 0.42, 0.22, 0];
+const HEAD_TILT = MathUtils.degToRad(6);
 // Finger bone number → where that finger starts in the 21 hand landmarks.
 const FINGERS = [1, 5, 9, 13, 17];
 
@@ -319,7 +323,7 @@ export type Signer = {
   dispose(): void;
 };
 
-export async function createSigner(canvas: HTMLCanvasElement, bodyPoints: string[], look: Look): Promise<Signer> {
+export async function createSigner(canvas: HTMLCanvasElement, bodyPoints: string[], look: Look, portrait = false): Promise<Signer> {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.95;
@@ -375,7 +379,7 @@ export async function createSigner(canvas: HTMLCanvasElement, bodyPoints: string
     }
   });
   scene.add(person);
-  const hair = createHair(LOOKS[look].hair);
+  const hair = createHair(LOOKS[look].hair, portrait);
   scene.add(hair);
   bones.find((b) => b.name === "Bip01_Head")!.attach(hair);
 
@@ -396,28 +400,45 @@ export async function createSigner(canvas: HTMLCanvasElement, bodyPoints: string
     lamps.push(lamp);
   };
   light("#ffe9d6", 2.1, -120, 260, 230);
-  light("#a9b4ff", 0.9, 220, 150, 160, false);
-  // Sunset and dusk from behind. Without shadows they would shine through her head.
-  light("#ffa15c", 2.6, 170, 220, -230);
-  light("#a58cff", 1.6, -190, 210, -230);
+  light("#dbe6ff", 0.9, 220, 150, 160, false);
+  // Light from behind: daylight in the studio, violet for a portrait. Without shadows it would shine through her head.
+  light(portrait ? "#c9b6ff" : "#fff1e2", portrait ? 3.4 : 2, 170, 220, -230);
+  light(portrait ? "#9d8cff" : "#e3edff", portrait ? 3 : 1.4, -190, 210, -230);
 
   const camera = new THREE.PerspectiveCamera(20, 1, 50, 900);
-  /** Shows her from below her lowered hands up to `top`. */
-  const frameUpTo = (top: number) => {
-    const bottom = 69;
+  /** What the camera shows, in centimetres above the floor. */
+  type View = { top: number; bottom: number };
+  const frame = ({ top, bottom }: View) => {
     const middle = (top + bottom) / 2;
     camera.position.set(0, middle + 4, (top - bottom) / 2 / Math.tan(MathUtils.degToRad(10)) + 10);
     camera.lookAt(0, middle, 0);
   };
-  const HEAD_ROOM = 184;
+  /** Close enough to read her hands. Signs that go outside it widen it. */
+  const CLOSE: View = { top: 184, bottom: 86 };
+  /**
+   * Head to upper torso; a narrow space shows more of her, so her arms still fit. The camera
+   * never moves, only the edges of the picture do, so she looks the same at every size and
+   * lines up exactly with assistant.webp.
+   */
+  const framePortrait = () => {
+    const [eye, distance, top] = [146, 280, 188];
+    const down = Math.max(70, 62 / camera.aspect);
+    const across = (down * camera.aspect) / 2;
+    const near = camera.near / distance;
+    camera.position.set(0, eye, distance);
+    camera.rotation.set(0, 0, 0);
+    camera.projectionMatrix.makePerspective(-across * near, across * near, (top - eye) * near, (top - down - eye) * near, camera.near, camera.far);
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  };
 
   const retargeter = new Retargeter(bones);
   const byName = new Map(bones.map((b) => [b.name, b]));
   const home = new Map(bones.map((b) => [b.name, { position: b.position.clone(), turn: b.quaternion.clone(), world: b.getWorldPosition(new Vector3()) }]));
-  const topOf = (clip: SignClip) => {
+  const viewOf = (clip: SignClip): View => {
     const ys = [...clip.leftHand, ...clip.rightHand].flatMap((h) => h?.map((p) => p[1]) ?? []);
     const shoulder = home.get("Bip01_L_UpperArm")!.world.y;
-    return Math.max(HEAD_ROOM, ...ys.map((y) => shoulder + y * 38 + 6));
+    const heights = ys.map((y) => shoulder + y * 38);
+    return { top: Math.max(CLOSE.top, ...heights.map((y) => y + 6)), bottom: Math.max(69, Math.min(CLOSE.bottom, ...heights.map((y) => y - 6))) };
   };
   const cache = new Map<SignClip, Pose[]>();
   const posesFor = (clip: SignClip) => {
@@ -444,9 +465,9 @@ export async function createSigner(canvas: HTMLCanvasElement, bodyPoints: string
   let started = 0;
   let from: Pose = resting;
   let current: Pose = resting;
-  let top = HEAD_ROOM;
-  let goalTop = HEAD_ROOM;
-  let fromTop = HEAD_ROOM;
+  let view = CLOSE;
+  let goalView = CLOSE;
+  let fromView = CLOSE;
   let drawn = 0;
   let quality = 0;
   let measured = 0;
@@ -487,8 +508,7 @@ export async function createSigner(canvas: HTMLCanvasElement, bodyPoints: string
     const blend = still === null ? MathUtils.smoothstep(since, 0, FADE_SECONDS) : 1;
     if (blend < 1) for (const [name, q] of current) q.copy(from.get(name)!.clone().slerp(q, blend));
     for (const [name, q] of current) byName.get(name)!.quaternion.copy(q);
-    top = MathUtils.lerp(fromTop, goalTop, blend);
-    frameUpTo(top);
+    view = { top: MathUtils.lerp(fromView.top, goalView.top, blend), bottom: MathUtils.lerp(fromView.bottom, goalView.bottom, blend) };
 
     // Small signs of life: breathing, a soft smile and blinking.
     const alive = still === null ? 1 : 0;
@@ -499,12 +519,20 @@ export async function createSigner(canvas: HTMLCanvasElement, bodyPoints: string
       b.rotateZ(breath * 0.004);
     }
     person.updateMatrixWorld(true);
+    if (portrait) {
+      // Head a little to one side, and never quite still.
+      const sway = new THREE.Euler(Math.sin(time * 0.5) * 0.012, HEAD_TILT + Math.sin(time * 0.37) * 0.01, 0);
+      byName.get("Bip01_Head")!.quaternion.multiply(new Quaternion().setFromEuler(sway));
+      person.updateMatrixWorld(true);
+    }
+    const smile = portrait ? WARM_SMILE : SOFT_SMILE;
     const phase = time % 3.7;
     const shut = alive && phase < 0.2 ? Math.sin((phase / 0.2) * Math.PI) : 0;
     for (const [side, x] of [["L", 1], ["R", -1]] as const) {
       nudge(`Bip01_${side}EyeBlinkTop`, 0, -0.12 - 0.93 * shut, 0.1 * shut);
-      nudge(`Bip01_${side}MouthCorner`, 0.3 * x, 0.42);
-      nudge(`Bip01_${side}Cheek`, 0, 0.22);
+      nudge(`Bip01_${side}MouthCorner`, smile[0] * x, smile[1]);
+      nudge(`Bip01_${side}Cheek`, 0, smile[2]);
+      nudge(`Bip01_${side}EyeBlinkBottom`, 0, smile[3]);
     }
 
     const width = canvas.clientWidth;
@@ -516,6 +544,8 @@ export async function createSigner(canvas: HTMLCanvasElement, bodyPoints: string
       camera.aspect = width / Math.max(1, height);
       camera.updateProjectionMatrix();
     }
+    if (portrait) framePortrait();
+    else frame(view);
     renderer.render(scene, camera);
   };
   /** Trades a little detail for smoother signing when a device can't keep up. */
@@ -554,6 +584,7 @@ export async function createSigner(canvas: HTMLCanvasElement, bodyPoints: string
     visible = entry.isIntersecting;
     wake();
   });
+  if (portrait) render(performance.now()); // Drawn before anyone sees it.
   observer.observe(canvas);
   const resized = new ResizeObserver(wake);
   resized.observe(canvas);
@@ -561,8 +592,8 @@ export async function createSigner(canvas: HTMLCanvasElement, bodyPoints: string
   return {
     play(clip, count) {
       from = current;
-      fromTop = top;
-      goalTop = topOf(clip);
+      fromView = view;
+      goalView = viewOf(clip);
       poses = posesFor(clip);
       times = count;
       still = null;
@@ -570,7 +601,7 @@ export async function createSigner(canvas: HTMLCanvasElement, bodyPoints: string
       wake();
     },
     hold(clip, moment) {
-      fromTop = goalTop = topOf(clip);
+      fromView = goalView = viewOf(clip);
       poses = posesFor(clip);
       still = moment;
       wake();

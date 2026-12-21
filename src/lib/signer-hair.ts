@@ -29,8 +29,9 @@ function along(table: [number, number][], at: number) {
 const clamp01 = (v: number) => MathUtils.clamp(v, 0, 1);
 
 /** One ringlet hanging down from the origin, 1 long and about 1 wide. */
-function ringlet(turns: number) {
-  const steps = Math.round(turns * 7);
+function ringlet(turns: number, fine: boolean) {
+  const steps = Math.round(turns * (fine ? 14 : 7));
+  const sides = fine ? 4 : 3;
   const positions: number[] = [];
   const normals: number[] = [];
   const index: number[] = [];
@@ -38,18 +39,18 @@ function ringlet(turns: number) {
     const t = i / steps;
     const angle = t * turns * Math.PI * 2;
     const open = 0.5 * Math.min(1, t * 5 + 0.15) * (1 - 0.35 * t);
-    const thick = 0.18 * (1 - 0.6 * t ** 3);
-    for (let k = 0; k < 3; k++) {
+    const thick = (fine ? 0.14 : 0.18) * (1 - 0.6 * t ** 3);
+    for (let k = 0; k < sides; k++) {
       // A flat-ish strand: wide along the curl's axis, thin across it.
-      const around = (k / 3) * Math.PI * 2;
+      const around = (k / sides) * Math.PI * 2;
       const out = Math.cos(around);
       positions.push(Math.cos(angle) * (open + out * thick * 0.6), -t + (Math.sin(around) * thick) / 9, Math.sin(angle) * (open + out * thick * 0.6));
       normals.push(Math.cos(angle) * (out + 0.5), Math.sin(around), Math.sin(angle) * (out + 0.5));
     }
     if (i === steps) break;
-    for (let k = 0; k < 3; k++) {
-      const [a, b] = [i * 3 + k, i * 3 + ((k + 1) % 3)];
-      index.push(a, b, a + 3, b, b + 3, a + 3);
+    for (let k = 0; k < sides; k++) {
+      const [a, b] = [i * sides + k, i * sides + ((k + 1) % sides)];
+      index.push(a, b, a + sides, b, b + sides, a + sides);
     }
   }
   const geometry = new THREE.BufferGeometry();
@@ -84,7 +85,7 @@ const looser = (random: () => number) => (d: V, by: number) =>
   d.add(new Vector3(random() - 0.5, random() - 0.5, random() - 0.5).multiplyScalar(by)).normalize();
 
 /** Loose curls from behind the ears, falling over both shoulders. */
-function long(random: () => number): Shape {
+function long(random: () => number, fuller: number): Shape {
   const loosen = looser(random);
   const wide: [number, number][] = [[172, 7.5], [166, 10.2], [158, 14], [150, 16], [142, 16], [134, 14]];
   const forward: [number, number][] = [[172, 4], [160, 6], [150, 11], [143, 18], [134, 20]];
@@ -96,7 +97,7 @@ function long(random: () => number): Shape {
   // 0 is her face; hair runs from one cheek round the back to the other.
   const edge = (y: number) => MathUtils.degToRad(along([[172, 100], [163, 88], [154, 68], [134, 58]], y));
   const curls: Curl[] = [];
-  for (let i = 0; i < 520; i++) {
+  for (let i = 0; i < 520 * fuller; i++) {
     const y = 169 - 27 * Math.sqrt(random()) * 0.98;
     // Most of the hair is where people can see it: at the sides.
     const angle = (edge(y) + (Math.PI - edge(y)) * random() ** 1.7) * (i % 2 ? 1 : -1);
@@ -114,7 +115,7 @@ function long(random: () => number): Shape {
 }
 
 /** Pulled back, then brought forward over one shoulder. */
-function ponytail(random: () => number): Shape {
+function ponytail(random: () => number, fuller: number): Shape {
   const loosen = looser(random);
   const path = new THREE.CatmullRomCurve3(
     [[0, 165, -13], [-7, 160, -13.5], [-11.5, 151, -7], [-12.8, 142, 2], [-12, 131, 7], [-11, 121, 8]].map((p) => new Vector3(...p)),
@@ -127,7 +128,7 @@ function ponytail(random: () => number): Shape {
     return path.getPointAt(clamp01(t)).addScaledVector(side, Math.cos(angle) * thick(t) * size).addScaledVector(up, Math.sin(angle) * thick(t) * size);
   };
   const curls: Curl[] = [];
-  for (let i = 0; i < 280; i++) {
+  for (let i = 0; i < 280 * fuller; i++) {
     const t = random() * 0.86;
     const angle = random() * Math.PI * 2;
     const at = round(t, angle, 0.5 + random() * 0.6);
@@ -139,12 +140,12 @@ function ponytail(random: () => number): Shape {
 }
 
 /** Short, tight curls standing out all around, behind the headband. */
-function afro(random: () => number): Shape {
+function afro(random: () => number, fuller: number): Shape {
   const centre = new Vector3(0, 164.5, -5);
   const size = new Vector3(11.6, 11.2, 11);
   const lean = Math.tan(MathUtils.degToRad(27));
   const curls: Curl[] = [];
-  while (curls.length < 950) {
+  while (curls.length < 950 * fuller) {
     const d = new Vector3().setFromSphericalCoords(1, Math.acos(1 - random() * 1.75), random() * Math.PI * 2);
     const at = d.clone().multiply(size).add(centre);
     if (at.z + 4.5 > lean * (at.y - 163.5) || at.y < 155) continue;
@@ -159,12 +160,12 @@ function afro(random: () => number): Shape {
   return { curls, under, turns: 2.5 };
 }
 
-/** Her hair in world centimetres, for the pose the model is stored in. */
-export function createHair(style: HairStyle): THREE.Group {
+/** Her hair in world centimetres, for the pose the model is stored in. Close-ups need finer, fuller curls. */
+export function createHair(style: HairStyle, closeUp = false): THREE.Group {
   const random = seeded(11);
-  const { curls, under, turns } = { long, ponytail, afro }[style](random);
+  const { curls, under, turns } = { long, ponytail, afro }[style](random, closeUp ? 1.7 : 1);
   const material = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.5, envMapIntensity: 0.8 });
-  const mesh = new THREE.InstancedMesh(ringlet(turns), material, curls.length);
+  const mesh = new THREE.InstancedMesh(ringlet(turns, closeUp), material, curls.length);
   const down = new Vector3(0, -1, 0);
   const turn = new THREE.Quaternion();
   const spin = new THREE.Quaternion();

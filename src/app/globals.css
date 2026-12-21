@@ -1,14 +1,20 @@
+/* One daylit studio on every page: a pale wall, a floor, white paper for controls. The people bring the colour. */
 :root {
-  color-scheme: light dark;
-  --bg: light-dark(#f7f6ff, #14122b);
-  --text: light-dark(#1d1a3d, #f1efff);
-  --accent: light-dark(#5a3fd6, #b3a4ff);
-  --on-accent: light-dark(#ffffff, #17132f);
-  --line: light-dark(#8983b8, #7a74ad);
-  --danger: light-dark(#b3261e, #ffb4ab);
-  --on-danger: light-dark(#ffffff, #3b0906);
+  color-scheme: light;
+  --wall: #e9eef0;
+  --wall-low: #dde5e8;
+  --floor: #c3cfd4;
+  --floor-near: #d9e2e5;
+  --paper: #f7fafb;
+  --ink: #20302f;
+  --ink-hover: #38514f;
+  --line: #6f8286;
+  --rule: #b4c2c7;
+  --danger: #a5231b;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; }
-body { background: var(--bg); color: var(--text); font-family: var(--font-body), system-ui, sans-serif; line-height: 1.55; -webkit-text-size-adjust: 100%; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+body { background: var(--wall); color: var(--ink); font-family: var(--font-body), system-ui, sans-serif; font-size: 1.1875rem; line-height: 1.5; font-variant-numeric: lining-nums; -webkit-text-size-adjust: 100%; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+::marker { font-variant-numeric: lining-nums tabular-nums; }
 img { max-width: 100%; height: auto; display: block; }

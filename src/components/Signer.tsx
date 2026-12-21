@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Signer as Performer } from "@/lib/signer";
 import type { Look } from "@/lib/signer-looks";
@@ -8,7 +9,8 @@ import { SignPlayer } from "./SignPlayer";
 import styles from "./LiveSigns.module.css";
 
 type Props = {
-  library: SignLibrary;
+  /** Null while it loads. */
+  library: SignLibrary | null;
   word: SignName;
   /** Who signs. Give the component a new key when this changes. */
   look: Look;
@@ -26,7 +28,7 @@ export function Signer({ library, word, look, plays, turn }: Props) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || !library) return;
     let current: Performer | null = null;
     let cancelled = false;
     import("@/lib/signer")
@@ -44,19 +46,20 @@ export function Signer({ library, word, look, plays, turn }: Props) {
   }, [library, look]);
 
   useEffect(() => {
-    if (!performer) return;
+    if (!performer || !library) return;
     if (plays === 0) performer.hold(library.signs[word], 0.5);
     else performer.play(library.signs[word], plays);
   }, [performer, library, word, plays, turn]);
 
-  if (unsupported) {
+  if (unsupported && library) {
     return (
-      <SignPlayer key={turn} clip={library.signs[word]} bodyPoints={library.bodyPoints} label={word} tone="sunset" plays={plays} />
+      <SignPlayer key={turn} clip={library.signs[word]} bodyPoints={library.bodyPoints} label={word} plays={plays} />
     );
   }
   return (
     <>
-      {!performer && <p className={styles.loading} role="status">Loading the signer…</p>}
+      {/* The same person in the same place, so there is someone to see while the 3D loads. */}
+      <Image className={styles.poster} src={`/avatar/${look}/figure.webp`} alt="" width={1000} height={1000} sizes="(max-width: 56rem) 112vw, 88svh" priority data-hidden={performer !== null} />
       <canvas
         ref={canvasRef}
         className={styles.person}

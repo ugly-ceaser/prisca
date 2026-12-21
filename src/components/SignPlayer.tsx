@@ -8,22 +8,18 @@ import type { SignClip } from "@/lib/signs";
 const FRAME_MS = 50;
 const PAUSE_MS = 500;
 
-const COLOURS = {
-  violet: { torso: "#5b54a8", limb: "#8f87e0", hand: "#ffc48a", outline: "#1d1a3d" },
-  sunset: { torso: "#e8875a", limb: "#ffb27a", hand: "#fff3e2", outline: "#4a2346" },
-};
+const COLOURS = { torso: "#0f5a47", limb: "#2f8570", hand: "#e8a878", outline: "#20302f" };
 
 type Props = {
   clip: SignClip;
   bodyPoints: string[];
   label: string;
-  tone?: keyof typeof COLOURS;
   /** How many times to sign before resting. 0 shows a still from the middle of the sign. */
   plays?: number;
 };
 
 /** Plays an example sign as a simple drawn figure, facing the viewer. */
-export function SignPlayer({ clip, bodyPoints, label, tone = "violet", plays = Infinity }: Props) {
+export function SignPlayer({ clip, bodyPoints, label, plays = Infinity }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -36,7 +32,6 @@ export function SignPlayer({ clip, bodyPoints, label, tone = "violet", plays = I
       ["rightShoulder", "rightElbow", "rightWrist"],
     ].map((limb) => limb.map(at));
     const torso = ["leftShoulder", "rightShoulder", "rightHip", "leftHip"].map(at);
-    const colours = COLOURS[tone];
     const length = clip.frames * FRAME_MS;
     const start = performance.now();
     let request = 0;
@@ -71,29 +66,29 @@ export function SignPlayer({ clip, bodyPoints, label, tone = "violet", plays = I
       context.clearRect(0, 0, size, size);
       context.lineCap = context.lineJoin = "round";
       const body = blend(clip.body[index], clip.body[next])!;
-      line(torso.map((i) => body[i]), 0.2, colours.torso, true);
-      context.fillStyle = colours.torso;
+      line(torso.map((i) => body[i]), 0.2, COLOURS.torso, true);
+      context.fillStyle = COLOURS.torso;
       context.fill();
       const head = body[at("nose")];
       const [left, right] = [body[at("leftShoulder")], body[at("rightShoulder")]];
-      line([head, left.map((v, i) => (v + right[i]) / 2) as Point], 0.22, colours.limb);
+      line([head, left.map((v, i) => (v + right[i]) / 2) as Point], 0.22, COLOURS.limb);
       context.beginPath();
       context.arc(x(head), y(head), 0.36 * unit, 0, Math.PI * 2);
-      context.fillStyle = colours.limb;
+      context.fillStyle = COLOURS.limb;
       context.fill();
-      for (const limb of limbs) line(limb.map((i) => body[i]), 0.17, colours.limb);
+      for (const limb of limbs) line(limb.map((i) => body[i]), 0.17, COLOURS.limb);
       for (const hand of [
         blend(clip.leftHand[index], clip.leftHand[next]),
         blend(clip.rightHand[index], clip.rightHand[next]),
       ]) {
         if (!hand) continue;
-        for (const [a, b] of HAND_BONES) line([hand[a], hand[b]], 0.065, colours.outline);
-        for (const [a, b] of HAND_BONES) line([hand[a], hand[b]], 0.038, colours.hand);
+        for (const [a, b] of HAND_BONES) line([hand[a], hand[b]], 0.065, COLOURS.outline);
+        for (const [a, b] of HAND_BONES) line([hand[a], hand[b]], 0.038, COLOURS.hand);
       }
     };
     request = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(request);
-  }, [clip, bodyPoints, tone, plays]);
+  }, [clip, bodyPoints, plays]);
 
   return <canvas ref={canvasRef} role="img" aria-label={`Animated figure signing "${label}"`} />;
 }

@@ -1,33 +1,54 @@
-.root { display: grid; gap: 1rem; justify-items: center; }
-.figure { width: min(100%, 24rem); aspect-ratio: 4 / 5; display: grid; place-items: center; }
-.figure > * { grid-area: 1 / 1; }
-.figure canvas { width: 100%; aspect-ratio: 1; }
-.figure .person { aspect-ratio: 4 / 5; }
-.person { opacity: 0; transition: opacity 0.5s ease-out; mask-image: linear-gradient(#000 93%, transparent); }
+.root { display: grid; }
+.figure { position: relative; width: 100%; height: min(122vw, 60svh); overflow: hidden; }
+.person, .poster { position: absolute; bottom: 0; left: 50%; translate: -50% 0; height: 100%; }
+.person { width: 100%; opacity: 0; transition: opacity 0.25s ease-out; }
 .person[data-ready="true"] { opacity: 1; }
-.loading { color: #d9d6f5; }
-.words { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; }
-.words button { min-height: 3rem; padding: 0.2rem 0; border: 0; background: none; color: #d9d6f5; font: inherit; font-size: clamp(1.5rem, 6.4vw, 1.9rem); font-weight: 800; line-height: 1.2; text-align: left; cursor: pointer; transition: color 0.2s ease-out; }
+.poster { width: auto; max-width: none; transition: opacity 0.2s 0.2s; }
+.poster[data-hidden="true"] { opacity: 0; }
+.figure canvas:not(.person) { display: block; height: 100%; aspect-ratio: 1; margin: auto; }
+.failed { position: absolute; inset: auto 0 1rem; margin: auto; width: fit-content; max-width: 90%; padding: 0.75rem 1rem; background: var(--paper); }
+
+.controls { position: relative; z-index: 2; padding: 0.75rem var(--gutter) 1rem; background: var(--paper); text-align: center; }
+.controls h2 { font-size: 1.2rem; font-weight: 500; }
+.controls > p { max-width: 34rem; margin-inline: auto; font-size: 1.1rem; text-wrap: pretty; }
+.words { list-style: none; padding: 0 0 0.5rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.75rem; }
+.words button { min-height: 3.1rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 1.75rem; font-weight: 300; line-height: 1.3; cursor: pointer; text-decoration: underline 2px transparent; text-underline-offset: 0.28em; transition: text-decoration-color 0.2s; }
 .words button::first-letter { text-transform: uppercase; }
-.words button:hover { color: #fff; }
-.words button[aria-pressed="true"] { color: #ffb27a; text-decoration: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.2em; }
-.words button:focus-visible { outline-color: #ffb27a; }
+.words button:hover { text-decoration-color: var(--line); }
+.words button[aria-pressed="true"] { font-weight: 500; text-decoration-color: var(--ink); }
 
-.people { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-bottom: 1rem; }
-.people p { flex-basis: 100%; text-align: center; color: #e6e2fb; }
-.people button { width: 4.25rem; height: 4.25rem; padding: 0; border: 0; border-radius: 50%; background: #6f67ad; cursor: pointer; box-shadow: 0 0 0 2px transparent; transition: box-shadow 0.2s ease-out; }
-.people button:hover { box-shadow: 0 0 0 2px #d9d6f5; }
-.people button[aria-pressed="true"] { box-shadow: 0 0 0 3px #443f86, 0 0 0 6px #ffb27a; }
-.people button:focus-visible { outline: 3px solid #fff; outline-offset: 7px; }
-.people img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+/* Straight after the signer, so on a phone you can see who you are choosing. */
+.people { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.9rem; padding: 1rem var(--gutter) 0.5rem; background: var(--paper); }
+.people button { position: relative; width: 4.25rem; height: 4.25rem; padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: var(--floor); cursor: pointer; box-shadow: 0 0 0 2px transparent; transition: box-shadow 0.2s; }
+.people img { pointer-events: none; position: absolute; top: -9%; left: 50%; translate: -50% 0; width: 250%; max-width: none; }
+.people button:hover { box-shadow: 0 0 0 2px var(--line); }
+.people button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--ink); }
+.people button:focus-visible { outline-offset: 8px; }
 
-@media (min-width: 52rem) {
-  .root { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 2rem 4rem; }
-  .figure { grid-row: 1 / 3; }
-  .words { align-self: end; }
-  .people { grid-area: 2 / 2; align-self: start; justify-self: start; justify-content: start; margin: 1rem 0 0; }
-  .people p { text-align: left; }
-  .figure { width: min(100%, 36rem, 64svh); justify-self: end; }
-  .words { display: grid; justify-content: start; justify-self: start; }
-  .words button { font-size: clamp(2.2rem, 3.6vw, 3.25rem); min-height: 3.5rem; }
+/* Room for everyone: the others wait behind, and whoever you choose steps forward. */
+@media (min-width: 56rem) and (min-aspect-ratio: 6/5) {
+  .root { position: relative; grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
+  .figure { grid-area: 1 / 1; z-index: 1; height: 100%; overflow: visible; pointer-events: none; }
+  .person { width: auto; aspect-ratio: 1; }
+  .person, .poster { left: 61%; }
+  .figure canvas:not(.person) { position: absolute; left: 61%; translate: -50% 0; }
+  .failed { inset: auto auto 1rem 61%; translate: -50% 0; }
+  .controls { grid-row: 2; display: grid; grid-template-columns: auto 1fr; align-items: baseline; justify-content: start; gap: 0 clamp(1.5rem, 3vw, 3rem); padding-block: 0.5rem 1rem; text-align: left; }
+  .controls > p { grid-column: 1 / -1; max-width: none; margin: 0; }
+  .words { justify-content: start; gap: 0 clamp(1.5rem, 2.8vw, 3rem); }
+  .words button { font-size: 2.1rem; }
+  .people { grid-area: 1 / 1; position: relative; display: block; padding: 0; background: none; container-type: size; }
+  .people button { position: absolute; bottom: 0; left: calc(81% + var(--place) * 8.5%); translate: -50% 0; width: 9.5%; height: 62cqh; border-radius: 0; overflow: visible; background: none; opacity: 0.4; filter: saturate(0.5); transition: opacity 0.25s, left 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .people img { top: auto; bottom: 0; width: auto; height: 100%; }
+  .people button:hover { opacity: 0.85; box-shadow: none; }
+  .people button[aria-pressed="true"] { left: 61%; width: 34cqh; height: 97cqh; box-shadow: none; opacity: 1; pointer-events: none; }
+  .people button[aria-pressed="true"] img { opacity: 0; }
+  .people button:focus-visible { outline-offset: -3px; opacity: 1; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .poster { animation: step 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: 50% 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .person, .poster, .people button, .words button { transition: none; }
+}
+@keyframes step { from { opacity: 0.4; transform: scale(0.8); } }

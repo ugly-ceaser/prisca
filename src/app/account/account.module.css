@@ -1,68 +1,41 @@
-/* The home page's sunset, turned on its side: words in the night sky, forms in the dawn. */
-.page {
-  --night: #26336b;
-  --indigo: #39437f;
-  --violet: #51498c;
-  --rose: #d99aa0;
-  --peach: #f3ad86;
-  --dawn: #ffe0b5;
-  --ink: #1d1a3d;
-  --glow: #ffb27a;
-  --edge: color-mix(in srgb, var(--violet) 80%, white);
-  --accent: var(--indigo);
-  --danger: #b3261e;
-  --gutter: clamp(1.25rem, 6vw, 6rem);
-  color-scheme: light;
-  position: relative;
-  min-height: 100svh;
-  color: var(--ink);
-  background: var(--dawn);
-}
-.header { position: absolute; z-index: 2; inset: 0 0 auto; padding: 1.25rem var(--gutter); }
-.header a { display: inline-block; border-radius: 0.4rem; }
-.header a:focus-visible { outline-color: var(--glow); }
-
+/* The same studio as the home page: words on the wall, controls on white paper. */
+.page { position: relative; min-height: 100svh; background: var(--paper); }
+.header { position: absolute; z-index: 2; inset: 0 0 auto; padding: 1.1rem var(--gutter); }
+.header a { display: inline-block; border-radius: 0.35rem; }
 .main { display: grid; grid-template-rows: auto 1fr; min-height: 100svh; }
 
-/* White text ends before violet does; the sunset below it is measured, so it never moves under the words. */
-.sky {
-  position: relative;
-  overflow: clip;
-  padding: 6rem var(--gutter) 8rem;
-  color: #fff;
-  background: linear-gradient(var(--night), var(--violet) calc(100% - 7.5rem), var(--rose) calc(100% - 3rem), var(--peach) calc(100% - 1.25rem), var(--dawn));
-}
-.sky h1 { max-width: 14ch; font-size: clamp(2.35rem, 10.5vw, 3.25rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.025em; text-wrap: balance; overflow-wrap: anywhere; }
+.sky { position: relative; overflow: clip; padding: 6.5rem var(--gutter) 3rem; background: linear-gradient(var(--wall), var(--wall-low) calc(100% - 1.6rem), var(--floor) calc(100% - 1.5rem), var(--floor-near)); }
+.sky h1 { max-width: 15ch; font-size: clamp(2.6rem, 11vw, 3.6rem); font-weight: 300; line-height: 1.03; letter-spacing: -0.025em; text-wrap: balance; overflow-wrap: anywhere; }
 .sky h1:focus { outline: none; }
-.sky p { margin-top: 0.85rem; max-width: 34ch; font-size: 1.1rem; line-height: 1.5; text-wrap: pretty; }
-.falcon { position: absolute; right: var(--gutter); bottom: 0.6rem; width: 8rem; }
+.sky p { margin-top: 0.85rem; max-width: 34ch; font-size: 1.2rem; text-wrap: pretty; }
+.falcon { display: none; }
 
-.ground { width: 100%; max-width: 40rem; padding: 0.5rem var(--gutter) 4rem; }
+.ground { width: 100%; max-width: 40rem; padding: 2.25rem var(--gutter) 4rem; }
 
 /* Forms */
 .form { display: grid; gap: 1.25rem; }
 .field { display: grid; gap: 0.4rem; min-width: 0; }
-.field label { font-weight: 800; }
+.field label { font-weight: 700; }
 .optional { font-weight: 500; }
 .field input, .field select {
   width: 100%;
   min-height: 3.25rem;
   padding: 0.75rem 1rem;
-  border: 1.5px solid var(--edge);
-  border-radius: 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
   background: #fff;
   color: var(--ink);
   font: inherit;
 }
-.field input:hover, .field select:hover { border-color: var(--violet); }
+.field input:hover, .field select:hover { border-color: var(--ink); }
 .field input:focus-visible, .field select:focus-visible { outline-offset: 1px; }
 .field [aria-invalid="true"] { border-color: var(--danger); }
-.hint { font-size: 0.95rem; }
-.error { color: var(--danger); font-size: 0.95rem; font-weight: 700; }
+.hint { font-size: 1.05rem; }
+.error { color: var(--danger); font-size: 1.05rem; font-weight: 700; }
 .pair { display: grid; gap: 1.25rem; }
 .secret { position: relative; }
 .secret input { padding-right: 5rem; }
-.secret button { position: absolute; inset: 0 0.25rem 0 auto; min-width: 4.25rem; border: 0; border-radius: 0.6rem; background: none; color: var(--indigo); font: inherit; font-weight: 800; cursor: pointer; }
+.secret button { position: absolute; inset: 0 0.25rem 0 auto; min-width: 4.25rem; border: 0; border-radius: 0.35rem; background: none; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
 .secret button:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 .secret button:focus-visible { outline-offset: -5px; }
 
@@ -72,33 +45,33 @@
   justify-content: center;
   gap: 0.75rem;
   width: fit-content;
-  min-height: 3.1rem;
-  padding: 0.75rem 1.4rem;
-  border: 1.5px solid transparent;
-  border-radius: 999px;
+  min-height: 3.25rem;
+  padding: 0.7rem 1.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.35rem;
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.15s, transform 0.15s;
 }
-.primary { background: var(--indigo); color: #fff; }
-.primary:hover { background: var(--night); }
-.secondary { border-color: var(--indigo); background: transparent; color: var(--night); }
-.secondary:hover { background: rgb(255 255 255 / 55%); }
+.primary { background: var(--ink); color: #fff; }
+.primary:hover { background: var(--ink-hover); }
+.secondary { border-color: var(--ink); background: transparent; color: var(--ink); }
+.secondary:hover { background: var(--wall); }
 .danger { background: var(--danger); color: #fff; }
-.danger:hover { background: #8f1e18; }
+.danger:hover { background: #85190f; }
 .primary:active, .secondary:active, .danger:active { transform: scale(0.98); }
 .primary:disabled, .secondary:disabled, .danger:disabled { opacity: 0.65; cursor: default; transform: none; }
 .google { width: 100%; background: #fff; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
 
 .or { display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0; font-weight: 700; }
-.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--edge); }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
 .links { display: grid; gap: 0.25rem; justify-items: start; margin-top: 1.75rem; }
-.links a, .link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--night); font-weight: 700; text-underline-offset: 0.25em; }
+.links a, .link { color: inherit; display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; text-underline-offset: 0.25em; }
 
-.inline { color: var(--night); font-weight: 700; text-underline-offset: 0.25em; }
+.inline { color: inherit; font-weight: 700; text-underline-offset: 0.25em; }
 
 .message { max-width: 34rem; text-wrap: pretty; }
 /* Out of the layout but still there, so screen readers notice when text arrives. */
@@ -110,39 +83,40 @@
 
 /* Profile */
 .section { padding-top: 2.75rem; }
-.section h2 { margin-bottom: 1.25rem; color: var(--night); font-size: 1.5rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.015em; }
+.section h2 { margin-bottom: 1.25rem; font-size: 1.75rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; }
 .photo { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 1.5rem; }
-.portrait { flex: none; display: grid; place-items: center; width: 7rem; height: 7rem; border-radius: 50%; overflow: hidden; background: var(--violet); color: #fff; font-size: 2.75rem; font-weight: 800; }
+.portrait { flex: none; display: grid; place-items: center; width: 7rem; height: 7rem; border-radius: 50%; overflow: hidden; background: var(--floor); color: var(--ink); font-size: 2.75rem; font-weight: 300; }
 .portrait img { width: 100%; height: 100%; object-fit: cover; }
 .photoControls { display: grid; gap: 0.6rem; flex: 1 1 14rem; }
 .file { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .identity { margin-bottom: 1.5rem; overflow-wrap: anywhere; }
-.identity dt { font-weight: 800; }
+.identity dt { font-weight: 700; }
 .identity dd { margin: 0; }
-.leave { margin-top: 2.75rem; padding-top: 1.75rem; border-top: 1px solid var(--edge); }
+.leave { margin-top: 2.75rem; padding-top: 1.75rem; border-top: 1px solid var(--rule); }
 .leave p { max-width: 46ch; margin-bottom: 1rem; }
 
-.dialog { width: min(32rem, calc(100vw - 2.5rem)); max-height: calc(100svh - 2.5rem); margin: auto; padding: clamp(1.5rem, 6vw, 2.25rem); border: 0; border-radius: 1.25rem; background: #fffaf0; color: var(--ink); }
-.dialog::backdrop { background: rgb(29 26 61 / 65%); }
-.dialog h2 { margin-bottom: 1rem; color: var(--night); font-size: 1.6rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
+.dialog { width: min(32rem, calc(100vw - 2.5rem)); max-height: calc(100svh - 2.5rem); margin: auto; padding: clamp(1.5rem, 6vw, 2.25rem); border: 0; border-radius: 0.5rem; background: var(--paper); color: var(--ink); }
+.dialog::backdrop { background: rgb(32 48 47 / 65%); }
+.dialog h2 { margin-bottom: 1rem; font-size: 1.85rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; }
 .dialog ul { display: grid; gap: 0.6rem; margin: 0 0 1.5rem; padding-left: 1.2rem; }
 
 @media (min-width: 34rem) {
   .pair { grid-template-columns: 1fr 1fr; align-items: start; }
 }
 
-/* Wide screens: the sunset runs left to right, and the falcon flies towards the light. */
+/* Wide screens: the wall stands beside the paper, and the falcon flies along it. */
 @media (min-width: 60rem) {
-  .page { background: radial-gradient(45rem 32rem at 100% 100%, #fffaf0, transparent 75%) fixed, linear-gradient(90deg, var(--night), var(--violet) 37%, var(--rose) 46%, var(--peach) 51%, var(--dawn) 58%); }
-  .main { grid-template: 1fr / 37% 1fr; }
-  .sky { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; height: 100svh; min-height: 34rem; padding: max(7.5rem, 17svh) 0 0 var(--gutter); overflow: visible; background: none; }
-  .sky h1 { font-size: clamp(2.75rem, 4.6vw, 4.5rem); }
-  .sky p { font-size: 1.2rem; }
-  .falcon { right: -7vw; bottom: 7svh; width: min(27vw, 46svh); }
-  .ground { justify-self: start; align-self: center; max-width: none; width: min(32rem, 100% - 33.4% - var(--gutter)); margin-left: 33.4%; padding: 7.5rem 0 5rem; }
+  .main { grid-template: 1fr / 44% 1fr; }
+  .sky { position: sticky; top: 0; align-self: start; height: 100svh; min-height: 34rem; padding: max(7rem, 16svh) 2rem 0 var(--gutter); background: linear-gradient(var(--wall), var(--wall-low) 72%, var(--floor) 72.2%, var(--floor-near)); }
+  .sky h1 { font-size: clamp(3rem, 4.8vw, 5rem); }
+  .falcon { display: block; position: absolute; right: 1.5rem; bottom: 6svh; width: min(28vw, 44svh); }
+  .ground { justify-self: center; align-self: center; max-width: 36rem; padding: 5rem 2rem; }
 }
 /* Not enough height for both: the words matter more. */
-@media (min-width: 60rem) and (max-height: 40rem) {
+@media (min-width: 60rem) and (max-height: 46rem) {
+  .falcon { width: 32svh; bottom: 3svh; }
+}
+@media (min-width: 60rem) and (max-height: 38rem) {
   .falcon { display: none; }
 }
 
@@ -158,5 +132,5 @@
 }
 
 button.link { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--danger); text-decoration: underline; cursor: pointer; }
-.file:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 3px; }
+.file:focus-visible + label { outline: 3px solid var(--ink); outline-offset: 3px; }
 .file:disabled + label { opacity: 0.65; cursor: default; }

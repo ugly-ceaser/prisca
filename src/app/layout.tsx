@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito } from "next/font/google";
+import { Ysabeau } from "next/font/google";
 import type { ReactNode } from "react";
 import { AuthReturn } from "@/components/AuthReturn";
 import "./globals.css";
 
-const body = Nunito({ variable: "--font-body", subsets: ["latin"] });
+const body = Ysabeau({ variable: "--font-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Prisca | Communication without barriers",

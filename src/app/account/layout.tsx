@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
+import { Logo } from "@/components/Logo";
 import styles from "./account.module.css";
 import { AccountProvider } from "./provider";
 
@@ -15,8 +16,7 @@ export default async function AccountLayout({ children }: { children: ReactNode 
     <div className={styles.page}>
       <header className={styles.header}>
         <Link href="/">
-          {/* eslint-disable-next-line @next/next/no-img-element -- a small SVG needs no optimising */}
-          <img src="/brand/logo.svg" alt="Prisca home" width={131} height={40} />
+          <Logo alt="Prisca home" />
         </Link>
       </header>
       <AccountProvider>{children}</AccountProvider>
