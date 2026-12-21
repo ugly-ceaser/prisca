@@ -86,6 +86,7 @@ The app runs without any of these. For local use, put them in `.env.local`, whic
 | `RECORDING_CODE` | A code you choose for volunteers. Their link is `/record#your-code`. | Recordings are refused |
 | `SUPPORT_EMAIL` | Shown to suspended members. It is built in, so a change needs a new build. | The page says there's no address yet |
 | `PURGE_SECRET` | Lets the schedule permanently delete accounts after 30 days | That route refuses every request |
+| `PREVIEW_PASSWORD` | Puts a test deployment behind a password. The recording page keeps its own code. | The site is open to everyone |
 | `PHOTOS_BUCKET_NAME`, `PHOTOS_BUCKET_REGION` | Photo storage once deployed | Photos are saved in `.local-photos/` locally, and refused when deployed |
 | `AMPLIFY_BACKEND_URL`, `AMPLIFY_BACKEND_PUBLISHABLE_KEY` | The backend's address and public key | Amplify sets both for you |
 
@@ -136,7 +137,7 @@ use. The optional resources in `infra/identity.yaml` are billed separately by AW
 - **Movements only, so far.** The sign data covers the body and hands. NSL also uses the face, which the signers don't show yet.
 - **30 signs, one at a time.** Prisca can't sign sentences, and a list of words isn't NSL grammar.
 - **Email addresses aren't verified,** so someone could register an address that isn't theirs.
-- **Not tested on a deployed address:** sign-in, photo storage, the deletion schedule and alarms.
+- **Not tested on a deployed address:** password reset emails, photo storage, the deletion schedule and alarms.
 
 If you're a fluent NSL signer and would like to review the signs, please
 [open an issue](https://github.com/ugly-ceaser/prisca/issues). Your review matters more than any feature here.

@@ -22,6 +22,9 @@ All three are built into the pages, so a new value needs a new build. Never add 
 
 ## Good to know
 
+- `PREVIEW_PASSWORD` puts a deployment behind a password (`src/proxy.ts`). Leave it unset for the public site.
+- Account pages are drawn on request, because Amplify's Next.js adapter (1.1.0) answers in-app navigation to prebuilt
+  pages with a full page load.
 - The Google button appears by itself once the backend offers Google. Nothing in the frontend needs changing.
 - The password length lives in `amplify.jsonc` and in `PASSWORD_MIN`. Change both.
 - The browser and the server must use the same backend address: the session cookie is named after it.
@@ -31,4 +34,5 @@ All three are built into the pages, so a new value needs a new build. Never add 
 
 ## Not tested yet
 
-A real Google sign-in, and everything on a deployed address.
+A real Google sign-in. On a deployed address: password reset emails and photo storage. Registering, signing in and out,
+editing the profile, and deleting then keeping an account were checked on the Amplify preview on 21 December 2026.
