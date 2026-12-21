@@ -1,6 +1,6 @@
 # ARD-001 backend: contract, setup and provider findings
 
-Companion to the [implementation plan](ARD-001_Implementation-Plan.md). Checked against Amplify Gen 3 local image 1.2.1 and `@aws-amplifygen3/auth-js` 1.0.0 on 2026-12-21.
+Checked against Amplify Gen 3 local image 1.2.1 and `@aws-amplifygen3/auth-js` 1.0.0 on 2026-12-21.
 
 ## Decisions
 
@@ -64,7 +64,7 @@ Requesting deletion ends every session, that browser's included. Show `purgeAt` 
 
 ## Setup for each environment
 
-These create billable AWS resources or change live settings. None has been run. The hackathon plan keeps the app unpublished until submission, so settle that before step 1.
+These create billable AWS resources or change live settings. None has been run.
 
 1. `aws login`, then deploy to preview once to get its URL and backend.
 2. Generate a secret (`openssl rand -hex 32`) and store it: `printf %s "$SECRET" | aws amplifygen3 var set PURGE_SECRET --secret --env preview`
@@ -82,7 +82,7 @@ These create billable AWS resources or change live settings. None has been run. 
 
 ### Firewall
 
-`infra/waf-rules.json` keeps Amplify's three managed rule groups and adds two limits per IP over 5 minutes: 100 for registration and recovery, 300 for sign-in. They sit below the provider's limits and leave room for shared networks such as schools. Both start in Count mode: watch them, then change `Count` to `Block`. A custom firewall needs a paid Amplify plan. The [hackathon](../implementation/Hackathon-Priority-Plan.md) requires the free one, so for the submission only Amplify's managed firewall and the built-in limits above apply, and plan item B6 stays partly open.
+`infra/waf-rules.json` keeps Amplify's three managed rule groups and adds two limits per IP over 5 minutes: 100 for registration and recovery, 300 for sign-in. They sit below the provider's limits and leave room for shared networks such as schools. Both start in Count mode: watch them, then change `Count` to `Block`. A custom firewall needs a paid Amplify plan. On the free plan, only Amplify's managed firewall and the built-in limits above apply.
 
 ## Tests
 
